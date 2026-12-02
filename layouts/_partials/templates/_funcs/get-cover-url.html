@@ -1,0 +1,14 @@
+{{- /* Absolute URL of the cover image. Uses the same lookup as cover.html. */ -}}
+{{- $image := .Params.cover.image -}}
+{{- $pattern := printf "*%s*" $image -}}
+{{- $cover := (.Resources.ByType "image").GetMatch $pattern -}}
+{{- if not $cover -}}
+  {{- $cover = (resources.ByType "image").GetMatch $pattern -}}
+{{- end -}}
+{{- $url := $image | absURL -}}
+{{- if $cover -}}
+  {{- $url = $cover.Permalink -}}
+{{- else if eq .Params.cover.relative true -}}
+  {{- $url = path.Join .RelPermalink $image | absURL -}}
+{{- end -}}
+{{- return $url -}}
