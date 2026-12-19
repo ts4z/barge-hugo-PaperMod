@@ -1,0 +1,9 @@
+{{- /* Return a dict with the "width" and "height" of an image resource, or an
+empty dict if it has no pixel size (SVG).  Giving browsers the dimensions lets
+them reserve space, so the page doesn't jump as images load; CSS still scales
+the image to fit.  */ -}}
+{{- $dims := dict -}}
+{{- if and (eq .ResourceType "image") (in (slice "jpeg" "jpg" "png" "webp" "gif" "bmp" "tiff") .MediaType.SubType) -}}
+  {{- $dims = dict "width" .Width "height" .Height -}}
+{{- end -}}
+{{- return $dims -}}

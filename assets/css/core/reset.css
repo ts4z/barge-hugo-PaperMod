@@ -116,3 +116,9 @@ img {
     display: block;
     max-width: 100%;
 }
+
+/* Keep proportions when an image with known dimensions is scaled to fit.
+   :where() keeps this easy to override. */
+:where(img[width][height]) {
+    height: auto;
+}

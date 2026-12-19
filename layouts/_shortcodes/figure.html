@@ -1,9 +1,13 @@
 {{- $src := .Get "src" -}}
+{{- $dims := dict -}}
 {{- if $src -}}
   {{- with .Page.Resources.Get (strings.TrimPrefix "./" $src) -}}
     {{- $img := partial "web_image.html" (dict "img" . "class" ($.Get "class")) -}}
     {{- if ne $img.RelPermalink .RelPermalink -}}
       {{- $src = $img.RelPermalink -}}
+    {{- end -}}
+    {{- if not (or ($.Get "width") ($.Get "height")) -}}
+      {{- $dims = partial "image_dimensions.html" $img -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -16,8 +20,8 @@
     {{- end }}
     <img loading="lazy" src="{{ $src }}{{- if eq (.Get "align") "center" }}#center{{- end }}"
          alt="{{ with .Get "alt" }}{{ . }}{{ else }}{{ .Get "caption" | markdownify | plainify }}{{ end }}"
-         {{- with .Get "width" }} width="{{ . }}"{{ end -}}
-         {{- with .Get "height" }} height="{{ . }}"{{ end -}}
+         {{- with .Get "width" | default $dims.width }} width="{{ . }}"{{ end -}}
+         {{- with .Get "height" | default $dims.height }} height="{{ . }}"{{ end -}}
     > <!-- Closing img tag -->
     {{- if .Get "link" }}</a>{{ end -}}
     {{- if or (or (.Get "title") (.Get "caption")) (.Get "attr") -}}

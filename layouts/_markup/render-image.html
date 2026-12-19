@@ -1,9 +1,16 @@
 {{- $u := urls.Parse .Destination -}}
 {{- $src := $u.String -}}
+{{- $dims := dict -}}
 {{- if not $u.IsAbs -}}
   {{- $path := strings.TrimPrefix "./" $u.Path }}
   {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
-    {{- $src = (partial "web_image.html" (dict "img" . "class" $.Attributes.class)).RelPermalink -}}
+    {{- $img := partial "web_image.html" (dict "img" . "class" $.Attributes.class) -}}
+    {{- $src = $img.RelPermalink -}}
+    {{- if not (or $.Attributes.width $.Attributes.height) -}}
+      {{- range $k, $v := partial "image_dimensions.html" $img -}}
+        {{- $dims = merge $dims (dict $k (string $v)) -}}
+      {{- end -}}
+    {{- end -}}
     {{- with $u.RawQuery -}}
       {{- $src = printf "%s?%s" $src . -}}
     {{- end -}}
@@ -12,7 +19,7 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $attributes := merge .Attributes (dict "alt" .Text "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy") -}}
+{{- $attributes := merge .Attributes $dims (dict "alt" .Text "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy") -}}
 <img
   {{- range $k, $v := $attributes -}}
     {{- if $v -}}

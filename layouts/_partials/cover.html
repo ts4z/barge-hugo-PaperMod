@@ -29,6 +29,15 @@
     {{- if $cover -}}
         {{/* i.e it is present in page bundle */}}
         {{- if (and (in $processableFormats $cover.MediaType.SubType) ($responsiveImages) (eq $prod true)) }}
+            {{- /* If the site limits cover height (params.cover.maxHeight, a CSS length such as 25vh),
+            size the image to match, so browsers reserve the right space and don't fetch a bigger file than they show. */}}
+            {{- $imgSizes := "(min-width: 768px) 720px, 100vw" }}
+            {{- $style := "" }}
+            {{- with site.Params.cover.maxHeight }}
+                {{- $fitWidth := printf "calc(%s * %.4f)" . (div (float $cover.Width) $cover.Height) }}
+                {{- $imgSizes = printf "min(100vw, 720px, %s)" $fitWidth }}
+                {{- $style = printf "width: min(100%%, %s); max-height: none;" $fitWidth }}
+            {{- end }}
             <img loading="{{$loading}}"
                 srcset='{{- range $size := $sizes -}}
                             {{- if (ge $cover.Width $size) }}
@@ -37,7 +46,7 @@
                         {{- end }}
                         {{- printf "%s %dw" ($cover.Permalink) ($cover.Width) }}'
                 src="{{ $cover.Permalink }}"
-                sizes="(min-width: 768px) 720px, 100vw"
+                sizes="{{ $imgSizes }}"{{ with $style }} style="{{ . | safeCSS }}"{{ end }}
                 width="{{ $cover.Width }}" height="{{ $cover.Height }}"
                 alt="{{ $alt }}">
         {{- else }}{{/* Unprocessable image or responsive images disabled */}}
