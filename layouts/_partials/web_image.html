@@ -1,0 +1,31 @@
+{{- /* Return a web-sized copy of an image resource.
+
+Takes a dict of "img" (an image resource) and "class" (optional string of CSS
+classes).  Off unless the site sets a limit, in pixels:
+
+  params:
+    contentImages:
+      maxWidth: 1440
+      maxWidthByClass:   # optional, for e.g. gallery tiles
+        my-thumbnail: 600
+
+Images already small enough, and formats we shouldn't resample (SVG, animated
+GIF), are returned unchanged.
+
+AutoOrient matters: resizing drops the EXIF data that tells browsers to rotate
+phone and camera photos.  */ -}}
+{{- $img := .img -}}
+{{- $conf := site.Params.contentImages | default dict -}}
+{{- $max := $conf.maxWidth | default 0 -}}
+{{- $classes := split (.class | default "") " " -}}
+{{- range $class, $width := $conf.maxWidthByClass -}}
+  {{- if in $classes $class -}}
+    {{- $max = $width -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $max (eq $img.ResourceType "image") (in (slice "jpeg" "jpg" "png" "webp") $img.MediaType.SubType) -}}
+  {{- if gt $img.Width $max -}}
+    {{- $img = $img | images.Filter (slice images.AutoOrient (images.Process (printf "resize %dx" (int $max)))) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $img -}}
