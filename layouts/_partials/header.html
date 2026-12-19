@@ -9,14 +9,20 @@
                 {{- if $img }}
                     {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif" "webp") -}}
                     {{- $prod := (hugo.IsProduction | or (eq site.Params.env "production")) }}
+                    {{- $srcset := slice }}
                     {{- if and (in $processableFormats $img.MediaType.SubType) (eq $prod true)}}
-                        {{- if site.Params.label.iconHeight }}
-                            {{- $img = $img.Resize (printf "x%d" site.Params.label.iconHeight) }}
-                        {{ else }}
-                            {{- $img = $img.Resize "x30" }}
+                        {{- $icon := $img }}
+                        {{- $height := int (site.Params.label.iconHeight | default 30) }}
+                        {{- $img = $icon.Resize (printf "x%d" $height) }}
+                        {{- /* Sharper versions for high-density screens, if the original is big enough */}}
+                        {{- range $density := slice 2 3 }}
+                            {{- $scaled := mul $height $density }}
+                            {{- if ge $icon.Height $scaled }}
+                                {{- $srcset = $srcset | append (printf "%s %dx" ($icon.Resize (printf "x%d" $scaled)).Permalink $density) }}
+                            {{- end }}
                         {{- end }}
                     {{- end }}
-                    <img src="{{ $img.Permalink }}" alt=""
+                    <img src="{{ $img.Permalink }}"{{ with $srcset }} srcset="{{ delimit . ", " }}"{{ end }} alt=""
                         height="{{- site.Params.label.iconHeight | default "30" -}}">
                 {{- else }}
                 <img src="{{- site.Params.label.icon | absURL -}}" alt=""
@@ -82,12 +88,27 @@
             {{- end }}
         </div>
         {{- $page_url:= .Permalink | absLangURL }}
-        <ul id="menu" class="menu">
-            {{- range site.Menus.main }}
+        {{- /* params.headerMenus lists the menus to show; more than one are wrapped in a container.
+        A page can leave itself out with the notInMainMenu param, or point its entry elsewhere with href. */}}
+        {{- $menus := site.Params.headerMenus | default (slice "main") }}
+        {{- $multiple := gt (len $menus) 1 }}
+        {{- if $multiple }}
+        <div class="menu-container">
+        {{- end }}
+        {{- range $menu_name := $menus }}
+        <ul{{ if not $multiple }} id="menu"{{ end }} class="menu">
+            {{- range index site.Menus $menu_name }}
+            {{- $hidden := false }}
+            {{- $href := .URL | absLangURL }}
+            {{- with .Page }}
+                {{- $hidden = and (eq $menu_name "main") .Params.notInMainMenu }}
+                {{- with .Params.href }}{{ $href = . }}{{ end }}
+            {{- end }}
+            {{- if not $hidden }}
             {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
             {{- $is_search := eq (site.GetPage .KeyName).Layout `search` }}
             <li>
-                <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
+                <a href="{{ $href }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
                 {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
                     <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
                         {{- .Pre }}
@@ -105,6 +126,11 @@
                 </a>
             </li>
             {{- end }}
+            {{- end }}
         </ul>
+        {{- end }}
+        {{- if $multiple }}
+        </div>
+        {{- end }}
     </nav>
 </header>
