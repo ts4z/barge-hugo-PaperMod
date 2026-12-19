@@ -1,6 +1,7 @@
 {{- define "main" }}
 
 <article class="post-single">
+  {{- partial "extend_pre_content.html" . }}
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     <h1 class="post-title entry-hint-parent">
@@ -16,7 +17,7 @@
     </h1>
     {{- if .Description }}
     <div class="post-description">
-      {{ .Description }}
+      {{ .Description | markdownify }}
     </div>
     {{- end }}
     {{- if not (.Param "hideMeta") }}
