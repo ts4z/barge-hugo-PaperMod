@@ -4,6 +4,8 @@
 {{- partial "index_profile.html" . }}
 {{- else }} {{/* if not profileMode */}}
 
+{{- partial "extend_pre_content.html" . }}
+
 {{- if not .IsHome | and .Title }}
 <header class="page-header">
   {{- partial "breadcrumbs.html" . }}
@@ -27,15 +29,15 @@
     {{ .Description | markdownify }}
   </div>
   {{- end }}
+  {{- if and (.Param "ShowListMeta") (not (.Param "hideMeta")) }}
+  <div class="post-meta">
+    {{- partial "post_meta.html" . -}}
+    {{- partial "translation_list.html" . -}}
+    {{- partial "edit_post.html" . -}}
+    {{- partial "post_canonical.html" . -}}
+  </div>
+  {{- end }}
 </header>
-{{- end }}
-
-{{- if .Content }}
-<div class="post-content md-content">
-  {{- if not (.Param "disableAnchoredHeadings") }}
-  {{- partial "anchored_headings.html" .Content -}}
-  {{- else }}{{ .Content }}{{ end }}
-</div>
 {{- end }}
 
 {{- $pages := union .RegularPages .Sections }}
@@ -46,6 +48,15 @@
 {{- end }}
 
 {{- $paginator := .Paginate $pages }}
+
+{{- /* Only introduce the list once, on its first page */}}
+{{- if and .Content (eq $paginator.PageNumber 1) }}
+<div class="post-content md-content">
+  {{- if not (.Param "disableAnchoredHeadings") }}
+  {{- partial "anchored_headings.html" .Content -}}
+  {{- else }}{{ .Content }}{{ end }}
+</div>
+{{- end }}
 
 {{- if and .IsHome site.Params.homeInfoParams (eq $paginator.PageNumber 1) }}
 {{- partial "home_info.html" . }}
@@ -115,6 +126,8 @@
   </nav>
 </footer>
 {{- end }}
+
+{{- partial "extend_list_footer.html" . }}
 
 {{- end }}{{/* end profileMode */}}
 
