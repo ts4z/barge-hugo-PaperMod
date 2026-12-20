@@ -23,7 +23,9 @@
     {{- end -}}
 
     {{- if $addLink }}
-        <a href="{{ $imgdl }}" target="_blank" rel="noopener noreferrer">
+        {{- /* Without alt text the image can't name the link, so name it here. */}}
+        <a href="{{ $imgdl }}" target="_blank" rel="noopener noreferrer"
+            {{- if not $alt }} aria-label="{{ i18n "cover_full_size" | default "View full-size image" }}"{{ end }}>
     {{- end }}
 
     {{- if $cover -}}

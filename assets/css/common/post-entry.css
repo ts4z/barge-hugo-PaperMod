@@ -123,6 +123,10 @@
     height: auto;
 }
 
+.entry-cover > a {
+    cursor: zoom-in;
+}
+
 .entry-cover a {
     text-underline-offset: 0.3rem;
     text-decoration: underline;

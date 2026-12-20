@@ -31,3 +31,6 @@
 
 - id: code_copied
   translation: "copied!"
+
+- id: cover_full_size
+  translation: "View full-size image"
