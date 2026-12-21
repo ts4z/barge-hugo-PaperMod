@@ -6,7 +6,7 @@
     {{- $decorative := .Params.cover.decorative | default false }}
     {{- $addLink := (and site.Params.cover.linkFullImages $.IsSingle (not $decorative)) }}
     {{- $prod := (hugo.IsProduction | or (eq site.Params.env "production")) }}
-    {{- $alt := cond $decorative "" (.Params.cover.alt | default .Params.cover.caption | plainify) }}
+    {{- $alt := cond $decorative "" (.Params.cover.alt | default .Params.cover.caption | markdownify | plainify | htmlUnescape) }}
     {{- $responsiveImages := (.Params.cover.responsiveImages | default site.Params.cover.responsiveImages) | default true }}
 
     {{- $cover := (.Resources.ByType "image").GetMatch (printf "*%s*" (.Params.cover.image)) }}
