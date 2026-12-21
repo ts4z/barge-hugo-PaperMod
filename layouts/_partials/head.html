@@ -1,6 +1,13 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{{- /* The web server shows the 404 page, and any page marked servedAtAnyPath
+       (such as other error pages), at whatever URL was requested.  Resolve
+       relative links from the site root, or they break below the top level.
+       This must come before the first relative link. */}}
+{{- if or (eq .Kind "404") .Params.servedAtAnyPath }}
+<base href="{{ site.BaseURL }}">
+{{- end }}
 {{- if hugo.IsProduction | or (eq site.Params.env "production") | and (ne .Params.robotsNoIndex true) }}
 <meta name="robots" content="index, follow">
 {{- else }}
