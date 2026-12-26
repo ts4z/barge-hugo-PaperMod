@@ -27,6 +27,10 @@
 {{- $pages = $pctx.Pages }}
 {{- end }}
 {{- $pages = where $pages "Params.hiddenInRss" "!=" true -}}
+{{- /* Page types to leave out of the feed, such as redirects. */}}
+{{- with site.Params.rssExcludeTypes }}
+{{- $pages = where $pages "Type" "not in" . }}
+{{- end }}
 {{- $limit := site.Config.Services.RSS.Limit }}
 {{- if ge $limit 1 }}
 {{- $pages = $pages | first $limit }}
